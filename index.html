@@ -184,19 +184,19 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
      else addSlide(head.cloneNode(true));
    } else addSlide(node.cloneNode(true),node.classList.contains('hero')?'hero':(node.classList.contains('closing')?'closing':''));
  });
- main.replaceChildren(...slides);
+ main.replaceChildren(...slides);\n slides.forEach(slide=>slide.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible')));
  const controls=document.createElement('div');controls.className='deck-controls';controls.innerHTML='<div class="deck-progress" aria-label="Recap progress"></div><div class="deck-actions"><span class="deck-count" aria-live="polite"></span><button class="deck-btn prev-btn" aria-label="Previous card">‹</button><button class="deck-btn primary next-btn" aria-label="Next card">›</button></div>';document.body.appendChild(controls);
  const hint=document.createElement('div');hint.className='tap-hint';hint.textContent='TAP TO CONTINUE  ›';document.body.appendChild(hint);
  const left=document.createElement('div');left.className='deck-hit prev';const right=document.createElement('div');right.className='deck-hit next';document.body.append(left,right);
  const progress=controls.querySelector('.deck-progress'),count=controls.querySelector('.deck-count'),prev=controls.querySelector('.prev-btn'),next=controls.querySelector('.next-btn');
- let current=0,touchX=null;
+ let current=-1,touchX=null;
  slides.forEach((slide,i)=>{slide.setAttribute('aria-label','Recap card '+(i+1));const b=document.createElement('button');b.setAttribute('aria-label','Go to card '+(i+1));b.addEventListener('click',()=>show(i,i>current?1:-1));progress.appendChild(b);});
  function show(n,dir=1){const target=Math.max(0,Math.min(slides.length-1,n));if(target===current&&slides[current].classList.contains('active'))return;slides[current]?.classList.remove('active');slides[current]?.classList.toggle('exit-left',dir>0);current=target;slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i!==current)s.classList.remove('exit-left');});[...progress.children].forEach((b,i)=>b.classList.toggle('active',i===current));count.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.disabled=current===0;prev.style.opacity=current===0?'.35':'1';next.textContent=current===slides.length-1?'↻':'›';next.setAttribute('aria-label',current===slides.length-1?'Replay recap':'Next card');hint.textContent=current===slides.length-1?'TAP TO REPLAY  ↻':'TAP TO CONTINUE  ›';slides[current].scrollTop=0;}
  const forward=()=>current===slides.length-1?show(0,-1):show(current+1,1),backward=()=>show(current-1,-1);
  prev.addEventListener('click',backward);next.addEventListener('click',forward);left.addEventListener('click',backward);right.addEventListener('click',forward);
  document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();forward();}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();backward();}});
  document.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});document.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>55)dx<0?forward():backward();touchX=null;},{passive:true});
- document.body.classList.add('deck-mode');show(0);
+ document.body.classList.add('deck-mode');requestAnimationFrame(()=>show(0));
 })();
 
 </script>
