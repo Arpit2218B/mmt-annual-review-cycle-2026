@@ -56,19 +56,19 @@ body.deck-mode .topbar{display:none}
 .story-slide .section-head{display:block;max-width:850px;margin:0 0 28px}
 .story-slide .kicker,.story-slide .eyebrow{color:#fff;opacity:.8;font-weight:700;letter-spacing:.2em}
 .story-slide .section-head h2{font-size:clamp(48px,9vw,112px);line-height:.88;letter-spacing:-.075em;max-width:900px;margin-top:18px}
-.story-slide .section-head p{font-size:clamp(15px,1.8vw,20px);color:rgba(255,255,255,.82);max-width:620px}
+.story-slide .section-head p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;color:rgba(255,255,255,.82);max-width:620px}
 .story-slide .card,.story-slide .panel,.story-slide .metric{background:rgba(12,9,35,.38);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);box-shadow:0 24px 90px rgba(0,0,0,.15);border-radius:30px}
 .story-slide .card{padding:clamp(24px,4vw,48px);max-width:980px}
 .story-slide .card h3{font-size:clamp(34px,6vw,76px);line-height:.95;letter-spacing:-.065em;margin:28px 0 18px;max-width:850px}
-.story-slide .card p,.story-slide .panel p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;color:rgba(255,255,255,.86);max-width:760px}
+.story-slide .card p,.story-slide .panel p,.story-slide .item p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;color:rgba(255,255,255,.86);max-width:760px}
 .story-slide .num,.story-slide .label{color:#fff!important;opacity:.78}
 .story-slide .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18)}
 .story-slide.hero h1{font-size:clamp(66px,14vw,180px);line-height:.78;letter-spacing:-.105em;max-width:1050px}
-.story-slide.hero p{font-size:clamp(17px,2.2vw,24px);max-width:670px;color:rgba(255,255,255,.85)}
+.story-slide.hero p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;max-width:670px;color:rgba(255,255,255,.85)}
 .story-slide.hero:before{width:min(80vw,850px);right:-20vw;top:8%;background:linear-gradient(135deg,#ff4f9a,#704bff 55%,#42e8dc)}
 .story-slide .metrics{max-width:1100px}
 .story-slide .metric strong{font-size:clamp(44px,7vw,82px);color:#fff}
-.story-slide .metric span{color:rgba(255,255,255,.78);font-size:13px}
+.story-slide .metric span{color:rgba(255,255,255,.78);font-size:clamp(15px,1.7vw,19px);line-height:1.55}
 .deck-controls{top:0;bottom:auto;padding:22px 5vw 14px;background:linear-gradient(180deg,rgba(6,5,17,.5),transparent);}
 .deck-progress{max-width:none;width:100%;gap:5px}
 .deck-progress button{height:4px;background:rgba(255,255,255,.35);border-radius:10px}
@@ -80,7 +80,7 @@ body.deck-mode .topbar{display:none}
 .deck-hit{top:7vh;bottom:7vh;width:38%}.deck-hit.prev{width:18%}.deck-hit.next{width:82%;left:18%;right:0}
 .story-slide.closing{text-align:left;align-items:flex-start}
 .story-slide.closing h2{text-align:left;font-size:clamp(58px,12vw,145px)}
-.story-slide.closing p{text-align:left;font-size:clamp(16px,2vw,21px)}
+.story-slide.closing p{text-align:left;font-size:clamp(15px,1.7vw,19px);line-height:1.65}
 @keyframes recapEnter{from{opacity:0;transform:translateY(34px) scale(.97);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes recapBlob{0%{transform:translate3d(0,0,0) rotate(-18deg) scale(.92)}100%{transform:translate3d(-5vw,7vh,0) rotate(28deg) scale(1.12)}}
 @media(max-width:700px){.story-slide{padding:12vh 7vw 12vh;justify-content:center}.story-slide .section-head h2{font-size:clamp(46px,13vw,76px)}.story-slide .card{padding:25px;border-radius:25px}.story-slide .card h3{font-size:clamp(34px,10vw,54px)}.story-slide .card p,.story-slide .panel p{font-size:15px}.story-slide:before{width:95vw;right:-38vw;top:18%}.story-slide:after{width:70vw;left:-35vw}.deck-controls{padding:17px 4vw 12px}.deck-actions{top:34px;right:5vw}.deck-count{font-size:9px}.tap-hint{bottom:3vh}.story-slide .metrics{gap:9px}.story-slide .metric{padding:18px}.story-slide .split{gap:10px}}
@@ -181,8 +181,23 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
    if(index===1 && node.querySelector('.cards')){
      const head=node.querySelector('.section-head');
      const cards=[...node.querySelectorAll('.cards > .card')];
-     if(cards.length){const first=document.createElement('div');first.appendChild(head.cloneNode(true));first.appendChild(cards[0].cloneNode(true));addSlide(first);cards.slice(1).forEach(card=>addSlide(card.cloneNode(true)));}
-     else addSlide(head.cloneNode(true));
+     if(head)addSlide(head.cloneNode(true));
+     cards.forEach(card=>addSlide(card.cloneNode(true)));
+   } else if(index===2){
+     const head=node.querySelector('.section-head');
+     const metrics=[...node.querySelectorAll('.metrics > .metric')];
+     if(head)addSlide(head.cloneNode(true));
+     metrics.forEach(metric=>addSlide(metric.cloneNode(true)));
+     const detail=node.querySelector('.cards > .card');if(detail)addSlide(detail.cloneNode(true));
+   } else if(index===3){
+     // Omit the "How the work came together" chapter and its three detail slides.
+   } else if(index===4){
+     const head=node.querySelector('.section-head');
+     const panels=[...node.querySelectorAll('.panel')];
+     if(head)addSlide(head.cloneNode(true));
+     panels.forEach(panel=>addSlide(panel.cloneNode(true)));
+   } else if(index===5){
+     [...node.querySelectorAll('.panel')].forEach(panel=>addSlide(panel.cloneNode(true)));
    } else addSlide(node.cloneNode(true),node.classList.contains('hero')?'hero':(node.classList.contains('closing')?'closing':''));
  });
  main.replaceChildren(...slides);
@@ -192,13 +207,12 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
  const progress=controls.querySelector('.deck-progress'),count=controls.querySelector('.deck-count'),prev=controls.querySelector('.prev-btn'),next=controls.querySelector('.next-btn');
  let current=-1,touchX=null;
  slides.forEach((slide,i)=>{slide.setAttribute('aria-label','Recap card '+(i+1));const b=document.createElement('button');b.setAttribute('aria-label','Go to card '+(i+1));b.addEventListener('click',()=>show(i,i>current?1:-1));progress.appendChild(b);});
- function fitSlide(slide){const content=slide.firstElementChild;if(!content)return;content.style.zoom='1';const style=getComputedStyle(slide);const available=slide.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);const natural=content.getBoundingClientRect().height;const scale=Math.min(1,available/natural);content.style.zoom=String(Math.max(.15,scale));}
- function show(n,dir=1){const target=Math.max(0,Math.min(slides.length-1,n));if(target===current&&slides[current].classList.contains('active'))return;slides[current]?.classList.remove('active');slides[current]?.classList.toggle('exit-left',dir>0);current=target;slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i!==current)s.classList.remove('exit-left');});[...progress.children].forEach((b,i)=>b.classList.toggle('active',i===current));count.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.disabled=current===0;prev.style.opacity=current===0?'.35':'1';next.textContent=current===slides.length-1?'↻':'›';next.setAttribute('aria-label',current===slides.length-1?'Replay recap':'Next card');hint.textContent=current===slides.length-1?'TAP TO REPLAY  ↻':'TAP TO CONTINUE  ›';slides[current].scrollTop=0;requestAnimationFrame(()=>fitSlide(slides[current]));}
+ function show(n,dir=1){const target=Math.max(0,Math.min(slides.length-1,n));if(target===current&&slides[current].classList.contains('active'))return;slides[current]?.classList.remove('active');slides[current]?.classList.toggle('exit-left',dir>0);current=target;slides.forEach((s,i)=>{s.classList.toggle('active',i===current);if(i!==current)s.classList.remove('exit-left');});[...progress.children].forEach((b,i)=>b.classList.toggle('active',i===current));count.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.disabled=current===0;prev.style.opacity=current===0?'.35':'1';next.textContent=current===slides.length-1?'↻':'›';next.setAttribute('aria-label',current===slides.length-1?'Replay recap':'Next card');hint.textContent=current===slides.length-1?'TAP TO REPLAY  ↻':'TAP TO CONTINUE  ›';slides[current].scrollTop=0;}
  const forward=()=>current===slides.length-1?show(0,-1):show(current+1,1),backward=()=>show(current-1,-1);
  prev.addEventListener('click',backward);next.addEventListener('click',forward);left.addEventListener('click',backward);right.addEventListener('click',forward);
  document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();forward();}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();backward();}});
  document.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});document.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>55)dx<0?forward():backward();touchX=null;},{passive:true});
- addEventListener('resize',()=>fitSlide(slides[current]));if(document.fonts?.ready)document.fonts.ready.then(()=>fitSlide(slides[current]));document.body.classList.add('deck-mode');requestAnimationFrame(()=>show(0));
+ document.body.classList.add('deck-mode');requestAnimationFrame(()=>show(0));
 })();
 
 </script>
