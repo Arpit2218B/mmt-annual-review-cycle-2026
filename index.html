@@ -26,6 +26,7 @@ body.deck-mode{overflow:hidden}
 body.deck-mode main{width:100%;margin:0}
 .story-slide{position:absolute;inset:0;min-height:100svh;height:100svh;padding:100px max(6vw,24px) 92px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(42px) scale(.985);transition:opacity .48s ease,transform .58s cubic-bezier(.2,.75,.2,1),visibility .48s}
 .story-slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0) scale(1);z-index:2}
+.story-slide:first-child{opacity:1;visibility:visible;transform:translateX(0) scale(1);z-index:2}
 .story-slide.exit-left{transform:translateX(-42px) scale(.985);opacity:0}
 .story-slide .section-head{margin-bottom:24px}.story-slide .cards{width:100%;max-width:1050px}.story-slide .card{min-height:0}.story-slide .panel{max-width:100%}.story-slide .scroll{position:static;margin-top:34px}.story-slide.hero{padding-top:120px}.story-slide.closing{min-height:100svh}.story-slide .actions{position:relative;z-index:9}
 .deck-controls{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 5vw 22px;background:linear-gradient(0deg,rgba(9,11,19,.96),rgba(9,11,19,.0))}
@@ -184,7 +185,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
      else addSlide(head.cloneNode(true));
    } else addSlide(node.cloneNode(true),node.classList.contains('hero')?'hero':(node.classList.contains('closing')?'closing':''));
  });
- main.replaceChildren(...slides);\n slides.forEach(slide=>slide.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible')));
+ main.replaceChildren(...slides);
  const controls=document.createElement('div');controls.className='deck-controls';controls.innerHTML='<div class="deck-progress" aria-label="Recap progress"></div><div class="deck-actions"><span class="deck-count" aria-live="polite"></span><button class="deck-btn prev-btn" aria-label="Previous card">‹</button><button class="deck-btn primary next-btn" aria-label="Next card">›</button></div>';document.body.appendChild(controls);
  const hint=document.createElement('div');hint.className='tap-hint';hint.textContent='TAP TO CONTINUE  ›';document.body.appendChild(hint);
  const left=document.createElement('div');left.className='deck-hit prev';const right=document.createElement('div');right.className='deck-hit next';document.body.append(left,right);
